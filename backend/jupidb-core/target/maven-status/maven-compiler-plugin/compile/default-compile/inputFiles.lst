@@ -1,0 +1,10 @@
+/app/applet/backend/jupidb-core/src/main/java/io/jupidb/core/ColumnDefinition.java
+/app/applet/backend/jupidb-core/src/main/java/io/jupidb/core/DataType.java
+/app/applet/backend/jupidb-core/src/main/java/io/jupidb/core/DatabaseConfig.java
+/app/applet/backend/jupidb-core/src/main/java/io/jupidb/core/JupiException.java
+/app/applet/backend/jupidb-core/src/main/java/io/jupidb/core/KeyCodec.java
+/app/applet/backend/jupidb-core/src/main/java/io/jupidb/core/RecordCodec.java
+/app/applet/backend/jupidb-core/src/main/java/io/jupidb/core/RecordId.java
+/app/applet/backend/jupidb-core/src/main/java/io/jupidb/core/RecordSchema.java
+/app/applet/backend/jupidb-core/src/main/java/io/jupidb/core/Tuple.java
+/app/applet/backend/jupidb-core/src/main/java/io/jupidb/core/Value.java

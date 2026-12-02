@@ -1,0 +1,12 @@
+io/jupidb/tx/LockManager$LockGrantInfo.class
+io/jupidb/tx/LockManager$ResourceLockState.class
+io/jupidb/tx/LockManager$Waiter.class
+io/jupidb/tx/LockManager.class
+io/jupidb/tx/IsolationLevel.class
+io/jupidb/tx/TransactionManager.class
+io/jupidb/tx/Transaction$UndoPageWrite.class
+io/jupidb/tx/TransactionManager$TransactionSnapshot.class
+io/jupidb/tx/LockManager$DeadlockEvent.class
+io/jupidb/tx/LockMode.class
+io/jupidb/tx/Transaction$State.class
+io/jupidb/tx/Transaction.class

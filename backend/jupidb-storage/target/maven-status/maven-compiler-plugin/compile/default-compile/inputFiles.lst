@@ -1,0 +1,7 @@
+/app/applet/backend/jupidb-storage/src/main/java/io/jupidb/storage/BufferPoolManager.java
+/app/applet/backend/jupidb-storage/src/main/java/io/jupidb/storage/DiskManager.java
+/app/applet/backend/jupidb-storage/src/main/java/io/jupidb/storage/FileHeaderPage.java
+/app/applet/backend/jupidb-storage/src/main/java/io/jupidb/storage/Page.java
+/app/applet/backend/jupidb-storage/src/main/java/io/jupidb/storage/PageType.java
+/app/applet/backend/jupidb-storage/src/main/java/io/jupidb/storage/SlottedPage.java
+/app/applet/backend/jupidb-storage/src/main/java/io/jupidb/storage/WalFlushCallback.java

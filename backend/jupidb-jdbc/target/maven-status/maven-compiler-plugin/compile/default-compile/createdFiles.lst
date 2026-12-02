@@ -1,0 +1,10 @@
+io/jupidb/jdbc/JupiDataSource.class
+io/jupidb/jdbc/JupiDriver.class
+io/jupidb/jdbc/JupiDatabaseMetaData.class
+io/jupidb/jdbc/JupiPreparedStatement.class
+io/jupidb/jdbc/JupiResultSetMetaData$1.class
+io/jupidb/jdbc/JupiResultSet.class
+io/jupidb/jdbc/JupiResultSetMetaData.class
+io/jupidb/jdbc/JupiDriver$ParsedUrl.class
+io/jupidb/jdbc/JupiConnection.class
+io/jupidb/jdbc/JupiStatement.class

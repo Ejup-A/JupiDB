@@ -1,0 +1,5 @@
+/app/applet/backend/jupidb-engine/src/main/java/io/jupidb/engine/AuthManager.java
+/app/applet/backend/jupidb-engine/src/main/java/io/jupidb/engine/EngineEventLog.java
+/app/applet/backend/jupidb-engine/src/main/java/io/jupidb/engine/JupiDatabaseInstance.java
+/app/applet/backend/jupidb-engine/src/main/java/io/jupidb/engine/JupiEngine.java
+/app/applet/backend/jupidb-engine/src/main/java/io/jupidb/engine/JupiSession.java

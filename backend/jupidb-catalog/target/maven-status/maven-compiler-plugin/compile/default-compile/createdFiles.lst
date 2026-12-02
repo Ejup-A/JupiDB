@@ -1,0 +1,4 @@
+io/jupidb/catalog/SystemCatalog$1.class
+io/jupidb/catalog/TableMetadata.class
+io/jupidb/catalog/IndexMetadata.class
+io/jupidb/catalog/SystemCatalog.class

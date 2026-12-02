@@ -1,0 +1,7 @@
+/app/applet/backend/jupidb-query/src/main/java/io/jupidb/query/ExpressionEvaluator.java
+/app/applet/backend/jupidb-query/src/main/java/io/jupidb/query/QueryExecutor.java
+/app/applet/backend/jupidb-query/src/main/java/io/jupidb/query/QueryPlan.java
+/app/applet/backend/jupidb-query/src/main/java/io/jupidb/query/QueryPlanner.java
+/app/applet/backend/jupidb-query/src/main/java/io/jupidb/query/QueryResult.java
+/app/applet/backend/jupidb-query/src/main/java/io/jupidb/query/RowContext.java
+/app/applet/backend/jupidb-query/src/main/java/io/jupidb/query/TableHeapAccess.java

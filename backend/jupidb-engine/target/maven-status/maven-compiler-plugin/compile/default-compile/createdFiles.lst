@@ -1,0 +1,15 @@
+io/jupidb/engine/JupiEngine$RuntimeSettings.class
+io/jupidb/engine/EngineEventLog.class
+io/jupidb/engine/JupiSession.class
+io/jupidb/engine/JupiDatabaseInstance.class
+io/jupidb/engine/EngineEventLog$LogEntry.class
+io/jupidb/engine/EngineEventLog$Category.class
+io/jupidb/engine/AuthManager$SessionToken.class
+io/jupidb/engine/AuthManager.class
+io/jupidb/engine/AuthManager$UserRecord.class
+io/jupidb/engine/AuthManager$PublicUserInfo.class
+io/jupidb/engine/EngineEventLog$QueryHistoryEntry.class
+io/jupidb/engine/JupiEngine$SessionSnapshot.class
+io/jupidb/engine/JupiEngine.class
+io/jupidb/engine/AuthManager$Role.class
+io/jupidb/engine/EngineEventLog$Level.class

@@ -1,0 +1,10 @@
+io/jupidb/storage/Page.class
+io/jupidb/storage/PageType.class
+io/jupidb/storage/DiskManager.class
+io/jupidb/storage/SlottedPage.class
+io/jupidb/storage/FileHeaderPage.class
+io/jupidb/storage/BufferPoolManager$Frame.class
+io/jupidb/storage/BufferPoolManager$PageInspection.class
+io/jupidb/storage/WalFlushCallback.class
+io/jupidb/storage/BufferPoolManager$BufferPoolStats.class
+io/jupidb/storage/BufferPoolManager.class

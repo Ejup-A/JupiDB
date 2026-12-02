@@ -1,0 +1,33 @@
+server:
+  port: ${JUPIDB_HTTP_PORT:8081}
+
+spring:
+  application:
+    name: jupidb-server
+
+jupidb:
+  data-dir: ${JUPIDB_DATA_DIR:./data/jupidb}
+  wire-bind: ${JUPIDB_WIRE_BIND:0.0.0.0}
+  wire-port: ${JUPIDB_WIRE_PORT:5433}
+  wire-enabled: ${JUPIDB_WIRE_ENABLED:true}
+  page-size: ${JUPIDB_PAGE_SIZE:4096}
+  buffer-pool-pages: ${JUPIDB_BUFFER_POOL_PAGES:256}
+  wal-segment-max-bytes: ${JUPIDB_WAL_SEGMENT_MAX_BYTES:4194304}
+  sync-on-commit: ${JUPIDB_SYNC_ON_COMMIT:true}
+  lock-timeout-ms: ${JUPIDB_LOCK_TIMEOUT_MS:5000}
+  query-timeout-ms: ${JUPIDB_QUERY_TIMEOUT_MS:30000}
+  max-query-rows: ${JUPIDB_MAX_QUERY_ROWS:5000}
+  max-connections: ${JUPIDB_MAX_CONNECTIONS:128}
+  cors-allowed-origins: ${JUPIDB_CORS_ORIGINS:http://localhost:3000,http://127.0.0.1:3000}
+  admin-password: ${JUPIDB_ADMIN_PASSWORD:}
+  require-admin-password: ${JUPIDB_REQUIRE_ADMIN_PASSWORD:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

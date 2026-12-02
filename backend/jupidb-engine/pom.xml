@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>io.jupidb</groupId>
+        <artifactId>jupidb-parent</artifactId>
+        <version>0.1.0</version>
+    </parent>
+
+    <artifactId>jupidb-engine</artifactId>
+    <name>JupiDB Embedded Engine</name>
+    <description>Standalone embedded JupiDB database engine facade with multi-DB management, auth, and audit logging</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.jupidb</groupId>
+            <artifactId>jupidb-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.jupidb</groupId>
+            <artifactId>jupidb-storage</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.jupidb</groupId>
+            <artifactId>jupidb-wal</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.jupidb</groupId>
+            <artifactId>jupidb-btree</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.jupidb</groupId>
+            <artifactId>jupidb-transaction</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.jupidb</groupId>
+            <artifactId>jupidb-catalog</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.jupidb</groupId>
+            <artifactId>jupidb-sql</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.jupidb</groupId>
+            <artifactId>jupidb-query</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+    </dependencies>
+</project>

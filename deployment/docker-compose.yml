@@ -1,0 +1,25 @@
+services:
+  jupidb:
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile
+    container_name: jupidb
+    ports:
+      - "3000:3000"
+      - "8081:8081"
+      - "5433:5433"
+    environment:
+      JUPIDB_DATA_DIR: /var/lib/jupidb
+      JUPIDB_HTTP_PORT: 8081
+      JUPIDB_WIRE_PORT: 5433
+      JUPIDB_API_URL: http://127.0.0.1:8081
+      JUPIDB_REQUIRE_ADMIN_PASSWORD: "true"
+      JUPIDB_ADMIN_PASSWORD: ${JUPIDB_ADMIN_PASSWORD:?JUPIDB_ADMIN_PASSWORD must be set in the deployment environment}
+      JUPIDB_SYNC_ON_COMMIT: "true"
+      JUPIDB_BUFFER_POOL_PAGES: "1024"
+    volumes:
+      - jupidb_data:/var/lib/jupidb
+    restart: unless-stopped
+
+volumes:
+  jupidb_data:

@@ -1,0 +1,6 @@
+{
+  "name": "JupiDB",
+  "description": "Independent Java-based relational database engine with custom page storage, B+ tree indexing, WAL crash recovery, ACID transactions, SQL engine, and Next.js management studio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

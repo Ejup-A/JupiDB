@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: io.jupidb.jdbc.JdbcDriverTest
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.320 s -- in io.jupidb.jdbc.JdbcDriverTest

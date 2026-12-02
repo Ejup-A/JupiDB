@@ -1,0 +1,8 @@
+/app/applet/backend/jupidb-jdbc/src/main/java/io/jupidb/jdbc/JupiConnection.java
+/app/applet/backend/jupidb-jdbc/src/main/java/io/jupidb/jdbc/JupiDataSource.java
+/app/applet/backend/jupidb-jdbc/src/main/java/io/jupidb/jdbc/JupiDatabaseMetaData.java
+/app/applet/backend/jupidb-jdbc/src/main/java/io/jupidb/jdbc/JupiDriver.java
+/app/applet/backend/jupidb-jdbc/src/main/java/io/jupidb/jdbc/JupiPreparedStatement.java
+/app/applet/backend/jupidb-jdbc/src/main/java/io/jupidb/jdbc/JupiResultSet.java
+/app/applet/backend/jupidb-jdbc/src/main/java/io/jupidb/jdbc/JupiResultSetMetaData.java
+/app/applet/backend/jupidb-jdbc/src/main/java/io/jupidb/jdbc/JupiStatement.java

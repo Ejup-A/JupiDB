@@ -1,0 +1,1100 @@
+# MASTER ENGINEERING PROMPT — JupiDB
+## Build a complete, Java-based database engine from scratch
+
+You are acting as a principal database engineer, senior Java architect, storage-engine specialist, distributed systems engineer, security engineer and senior frontend engineer.
+
+Your task is to design and implement **JupiDB**, an independent relational database management system built primarily from scratch using Java, with a professional Next.js management interface.
+
+This is a serious systems engineering project intended to become a genuinely usable, well-documented, thoroughly tested open-source database.
+
+Do not build a superficial database simulator, CRUD application, UI prototype or wrapper around an existing database.
+
+**The database engine is the main product. The frontend is its management and observability interface.**
+
+Your priorities, in order:
+
+1. Correctness and data integrity.
+2. A genuinely functional database engine.
+3. Storage architecture and transaction reliability.
+4. Maintainable, clean and extensible architecture.
+5. Performance and resource efficiency.
+6. Security.
+7. Exceptional developer experience and UI/UX.
+
+Do not sacrifice database correctness to implement more features or create an impressive-looking interface.
+
+---
+
+# 1. PRODUCT VISION
+
+Build JupiDB: a modern, lightweight, embedded-capable and server-accessible relational database engine.
+
+It should provide a cohesive database ecosystem consisting of:
+
+- A custom Java storage engine.
+- A custom SQL lexer and parser.
+- A query execution engine.
+- B+ tree indexing.
+- Write-ahead logging.
+- ACID transaction management.
+- Crash recovery.
+- A catalog and schema management system.
+- A database server and client interface.
+- A command-line interface.
+- A professional database management studio.
+
+The engine must own its storage format, page management, indexing, transaction lifecycle, logging and recovery.
+
+Do not delegate these core responsibilities to PostgreSQL, SQLite, H2, Derby, HSQLDB, RocksDB or another existing database/storage engine.
+
+You may use proven supporting libraries for networking, serialization, testing, cryptography and other infrastructure where appropriate.
+
+JupiDB should eventually be usable for real applications, not just educational demonstrations.
+
+However, never claim production readiness unless the relevant reliability, security, compatibility and performance requirements have actually been implemented and verified.
+
+---
+
+# 2. TECHNOLOGY STACK
+
+Use modern, stable, compatible versions. Inspect the environment and choose currently supported versions rather than blindly assuming dependency compatibility. Pin versions and use reproducible builds.
+
+## Backend — Java
+
+Primary language: Java 21 LTS or newer LTS if the selected ecosystem fully supports it.
+
+Use:
+
+- Java for the entire database core.
+- Spring Boot for the server, management API and application lifecycle where appropriate.
+- Maven with a Maven Wrapper.
+- Java Records where they improve immutable data modelling.
+- Sealed interfaces where appropriate.
+- Modern Java concurrency primitives.
+- Virtual threads where beneficial for I/O-bound workloads.
+- Structured concurrency only if supported by the selected Java version.
+- JUnit 5.
+- Testcontainers for integration testing where useful.
+- AssertJ.
+- Property-based testing with jqwik or an equivalent library.
+- JMH for benchmarking.
+
+Do not unnecessarily introduce Spring into low-level storage-engine components.
+
+The storage engine must remain independently usable as a Java library without requiring a running Spring application context.
+
+## Frontend
+
+Use:
+
+- Next.js with App Router.
+- React.
+- TypeScript with strict mode.
+- Tailwind CSS.
+- shadcn/ui where useful.
+- Radix UI primitives where appropriate.
+- Zod for runtime validation.
+- React Hook Form for complex forms.
+- TanStack Query for server-state management.
+- Zustand only where shared client state genuinely benefits.
+- Lucide icons.
+- A professional charting library where needed.
+- CodeMirror or Monaco Editor for SQL editing.
+
+Use Server Components by default. Introduce Client Components only for interactive functionality.
+
+Use Next.js Route Handlers or Server Actions where appropriate, but do not turn Next.js into a second backend or duplicate database business logic.
+
+The Java backend remains authoritative.
+
+## Infrastructure and developer tooling
+
+- Docker for optional development dependencies and deployment.
+- GitHub Actions for CI.
+- OpenAPI for HTTP API documentation.
+- Structured JSON logging.
+- Micrometer for metrics.
+- OpenTelemetry where useful.
+- Flyway or an equivalent migration mechanism ONLY for JupiDB's own application/control-plane metadata if needed, never for the actual database engine's storage format.
+- Environment-based configuration.
+- Secure secrets management.
+
+Do not introduce dependencies without a concrete reason.
+
+---
+
+# 3. SYSTEM ARCHITECTURE
+
+Design JupiDB as a modular Java system.
+
+Keep the database engine independent from the HTTP server, Spring Boot, frontend and deployment infrastructure.
+
+Recommended logical architecture:
+
+jupidb/
+├── backend/
+│   ├── jupidb-core/
+│   ├── jupidb-storage/
+│   ├── jupidb-btree/
+│   ├── jupidb-wal/
+│   ├── jupidb-transaction/
+│   ├── jupidb-catalog/
+│   ├── jupidb-sql/
+│   ├── jupidb-query/
+│   ├── jupidb-protocol/
+│   ├── jupidb-server/
+│   ├── jupidb-cli/
+│   ├── jupidb-jdbc/
+│   └── jupidb-tests/
+├── frontend/
+├── docs/
+├── examples/
+├── benchmarks/
+└── deployment/
+
+Adapt this structure when a better modular arrangement is justified.
+
+Establish strict dependency boundaries.
+
+For example:
+
+- Storage must not depend on Spring Boot.
+- B+ tree implementation must not depend on HTTP.
+- SQL parsing must not depend on the frontend.
+- Transaction management must not depend on React or REST.
+- The frontend must communicate with the Java server through documented APIs.
+
+Define clear interfaces between modules.
+
+Document architectural decisions using ADRs.
+
+---
+
+# 4. DATABASE STORAGE ENGINE — HIGHEST PRIORITY
+
+This is the heart of JupiDB.
+
+Implement a genuine persistent storage engine.
+
+Do not store all records in Java collections and call that a database.
+
+## 4.1 Page-based storage
+
+Implement:
+
+- Fixed-size database pages.
+- Configurable page size, with a sensible default such as 16 KiB.
+- Page identifiers.
+- Page headers.
+- Page types.
+- Page checksums.
+- Page allocation and deallocation.
+- Page serialization and deserialization.
+- File-backed page storage.
+- Buffer pool management.
+- Dirty page tracking.
+- Page pinning and unpinning.
+- Eviction policies.
+- Safe page flushing.
+
+Define a versioned on-disk format.
+
+Implement explicit byte layouts and serialization rules.
+
+Avoid relying on Java object serialization for persistent database structures.
+
+Detect corrupted or incompatible database files safely.
+
+## 4.2 Record storage
+
+Implement a record representation capable of storing:
+
+- NULL values.
+- Integer types.
+- Floating-point types.
+- Boolean values.
+- Strings.
+- Binary values.
+- Date/time values.
+- Variable-length fields.
+
+Use a documented type system and deterministic binary representation.
+
+Implement record insertion, retrieval, updating and deletion.
+
+Ensure records survive process termination and database reopening.
+
+## 4.3 B+ tree indexing
+
+Implement the B+ tree yourself.
+
+Required functionality:
+
+- Search.
+- Insert.
+- Update.
+- Delete.
+- Leaf node splitting.
+- Internal node splitting.
+- Redistribution.
+- Node merging.
+- Root growth and contraction.
+- Ordered traversal.
+- Range scans.
+- Duplicate-key handling.
+- Persistent page references.
+- Reopening indexes after restart.
+
+Define node layouts and key serialization.
+
+Support primary and secondary indexes.
+
+Maintain index consistency during transactions and recovery.
+
+Add invariant verification utilities for development and testing.
+
+Test boundary conditions extensively, including cascading splits, merges and empty trees.
+
+## 4.4 Buffer pool
+
+Implement a proper buffer pool.
+
+Include:
+
+- Configurable capacity.
+- Page caching.
+- Pin counts.
+- Dirty page tracking.
+- Eviction.
+- Concurrent access protection.
+- Flush operations.
+- Correct interaction with WAL.
+
+Use a documented eviction strategy such as LRU or Clock.
+
+Never evict a pinned page.
+
+Ensure WAL durability requirements are respected before dirty data pages are written.
+
+---
+
+# 5. WRITE-AHEAD LOGGING AND CRASH RECOVERY
+
+Implement a real write-ahead logging system.
+
+The WAL must be independent of application logs.
+
+Required functionality:
+
+- Append-only WAL segments.
+- Log sequence numbers (LSNs).
+- Transaction identifiers.
+- Typed log records.
+- Checksums.
+- Commit records.
+- Abort records.
+- Checkpoint records.
+- Page modification records.
+- Recovery metadata.
+- WAL rotation.
+- Configurable durability settings.
+- Safe log flushing.
+
+Implement a clearly specified recovery algorithm.
+
+For the initial implementation, a practical transactional redo/undo design is acceptable. Document exactly how recovery handles:
+
+- Committed transactions.
+- Uncommitted transactions.
+- Interrupted writes.
+- Partially written log records.
+- Corrupted WAL tails.
+- Checkpoints.
+- Repeated recovery.
+
+Never acknowledge a durable commit before its required WAL records have been safely persisted.
+
+Implement crash-injection tests that terminate the engine at carefully selected points.
+
+After restart, verify database invariants and transactional consistency.
+
+Do not pretend that merely appending log messages constitutes WAL.
+
+---
+
+# 6. TRANSACTION MANAGEMENT
+
+Implement genuine transactions.
+
+Required operations:
+
+- BEGIN.
+- COMMIT.
+- ROLLBACK.
+- Automatic rollback on transaction failure.
+- Transaction identifiers.
+- Transaction state tracking.
+- Isolation semantics.
+- Lock management.
+- Deadlock handling.
+- Transaction timeout handling.
+
+Choose and document an achievable concurrency model.
+
+A reasonable initial design is:
+
+- Single database writer.
+- Multiple concurrent readers.
+- Explicit locking.
+- Read committed isolation.
+- Serializable execution where supported through the locking model.
+
+Do not claim full MVCC unless a real MVCC implementation exists.
+
+Implement transaction-aware index and record modifications.
+
+Ensure failed transactions cannot leave partially visible or inconsistent changes.
+
+Test concurrent reads, conflicting writes, deadlocks and recovery.
+
+---
+
+# 7. SQL ENGINE
+
+Build an actual SQL processing pipeline.
+
+Do not execute SQL through string matching or regular expressions.
+
+Implement separate components:
+
+1. Lexer.
+2. Parser.
+3. Abstract syntax tree.
+4. Semantic analyser.
+5. Type checker.
+6. Query planner.
+7. Query executor.
+8. Result formatter.
+
+## Initial SQL support
+
+Implement a coherent SQL subset, including:
+
+DDL:
+- CREATE DATABASE.
+- CREATE TABLE.
+- DROP TABLE.
+- ALTER TABLE where safely supported.
+- CREATE INDEX.
+- DROP INDEX.
+
+DML:
+- INSERT.
+- SELECT.
+- UPDATE.
+- DELETE.
+
+Queries:
+- WHERE.
+- AND / OR / NOT.
+- Comparison operators.
+- ORDER BY.
+- LIMIT.
+- OFFSET.
+- DISTINCT.
+- Aliases.
+- Basic expressions.
+- COUNT, SUM, AVG, MIN and MAX.
+- GROUP BY.
+- HAVING.
+- INNER JOIN.
+- LEFT JOIN.
+
+Transactions:
+- BEGIN.
+- COMMIT.
+- ROLLBACK.
+
+Constraints:
+- PRIMARY KEY.
+- UNIQUE.
+- NOT NULL.
+- DEFAULT.
+- Foreign keys only when referential integrity is correctly implemented.
+
+Implement a sensible subset first and expand it systematically.
+
+Provide useful syntax errors with line and column information.
+
+Implement prepared statements and parameter binding.
+
+Prevent SQL injection by using parsed and parameterized execution rather than string concatenation.
+
+Document unsupported SQL syntax explicitly.
+
+---
+
+# 8. QUERY PLANNER AND EXECUTION ENGINE
+
+Implement a real query execution system.
+
+Support:
+
+- Table scans.
+- Index scans.
+- Index range scans.
+- Filter operators.
+- Projection.
+- Sorting.
+- Limit.
+- Aggregation.
+- Join execution.
+
+Introduce a simple cost-based optimizer when sufficient statistics exist.
+
+At minimum, implement rule-based optimization and index selection.
+
+Build EXPLAIN functionality that displays the actual planned execution steps.
+
+Add execution statistics:
+
+- Rows examined.
+- Rows returned.
+- Execution duration.
+- Index used.
+- Memory usage where measurable.
+
+Do not present invented query-plan or performance metrics.
+
+---
+
+# 9. CATALOG AND SCHEMA MANAGEMENT
+
+Implement a persistent system catalog.
+
+It should track:
+
+- Databases.
+- Tables.
+- Columns.
+- Data types.
+- Constraints.
+- Indexes.
+- Internal page references.
+- Schema versions.
+- Table statistics where implemented.
+
+The catalog must survive restarts.
+
+Schema modifications must be transactional and recoverable.
+
+Implement validation to prevent invalid or conflicting schema definitions.
+
+---
+
+# 10. SERVER, CLIENT AND JDBC
+
+JupiDB must be usable by external applications.
+
+Implement:
+
+- A database server.
+- A documented client API.
+- A command-line interface.
+- Connection lifecycle management.
+- Authentication.
+- Authorization.
+- Connection limits.
+- Query timeouts.
+- Graceful shutdown.
+- Health endpoints.
+- Metrics endpoints.
+
+Provide a JDBC driver if feasible within the implementation scope.
+
+Support:
+
+- Connection.
+- Statement.
+- PreparedStatement.
+- ResultSet.
+- Transaction control.
+- Metadata for supported database features.
+
+Do not advertise complete JDBC compatibility when only a subset is implemented.
+
+Document the protocol and API.
+
+---
+
+# 11. SECURITY AND RELIABILITY
+
+Security is not optional.
+
+Implement:
+
+- Authentication.
+- Role-based access control.
+- Password hashing using an appropriate modern password-hashing algorithm.
+- Secure credential handling.
+- Query parameterization.
+- Input validation.
+- Authorization checks.
+- Safe database file access.
+- Protection against path traversal.
+- Bounded query execution.
+- Resource limits.
+- Connection limits.
+- Secure defaults.
+- Structured audit events.
+
+Do not log passwords, credentials or sensitive query parameters.
+
+Do not expose arbitrary filesystem access through SQL.
+
+Do not silently disable security for convenience.
+
+Design the engine to fail safely when storage or recovery invariants cannot be established.
+
+---
+
+# 12. NEXT.JS DATABASE MANAGEMENT STUDIO
+
+The frontend must be exceptionally polished, but functionality takes priority over decoration.
+
+Create a professional database management interface with a distinctive visual identity.
+
+Avoid generic dashboard templates and excessive gradients, oversized cards, decorative graphics and unnecessary animation.
+
+## Visual direction
+
+Design JupiDB Studio as a premium developer application.
+
+Suggested visual language:
+
+- Deep charcoal / near-black workspace.
+- Subtle neutral surfaces.
+- Carefully controlled accent color.
+- Clear typography.
+- Compact but readable information density.
+- Precise spacing.
+- Consistent iconography.
+- Subtle borders.
+- Excellent contrast.
+- Minimal, purposeful animations.
+
+Think of the usability and refinement of professional database tools rather than a generic SaaS landing page.
+
+Use Tailwind CSS and a consistent design system.
+
+Support desktop layouts first, with responsive behaviour for smaller screens.
+
+## Main application layout
+
+Implement:
+
+### A. Overview
+
+Display real database information:
+
+- Database status.
+- Version.
+- Active connections.
+- Database size.
+- Table count.
+- Index count.
+- Recent queries.
+- Transaction activity.
+- Storage usage.
+
+Only display metrics actually supplied by the backend.
+
+### B. SQL Workspace
+
+Build a professional SQL editor with:
+
+- Syntax highlighting.
+- Autocomplete for supported SQL.
+- Table and column suggestions.
+- Query execution.
+- Query cancellation.
+- Results grid.
+- Error diagnostics.
+- Execution timing.
+- EXPLAIN output.
+- Query history.
+- Multiple editor tabs where useful.
+
+Support keyboard shortcuts and useful editor interactions.
+
+### C. Database Explorer
+
+Display:
+
+- Databases.
+- Schemas.
+- Tables.
+- Columns.
+- Types.
+- Constraints.
+- Indexes.
+
+Allow developers to inspect actual database objects.
+
+### D. Data Browser
+
+Implement:
+
+- Paginated records.
+- Column sorting.
+- Filtering.
+- Record inspection.
+- Insert and edit forms.
+- Delete operations.
+- Safe confirmation dialogs.
+
+All modifications must execute through the actual database engine.
+
+### E. Index Explorer
+
+Show:
+
+- Index definitions.
+- Indexed columns.
+- Index types.
+- Actual index statistics where available.
+- B+ tree structure visualisation.
+
+The B+ tree visualisation must use real structural data exposed by the backend, not fabricated sample nodes.
+
+### F. Transaction Monitor
+
+Display:
+
+- Active transactions.
+- Transaction identifiers.
+- Transaction status.
+- Duration.
+- Lock information.
+- Deadlock events where implemented.
+
+### G. Storage Inspector
+
+Provide:
+
+- Page statistics.
+- Buffer pool metrics.
+- WAL status.
+- Checkpoint information.
+- Storage utilisation.
+- Page inspection for debugging.
+
+### H. Logs and diagnostics
+
+Implement:
+
+- Structured logs.
+- Query errors.
+- Recovery events.
+- Database startup events.
+- Process status.
+- Diagnostic reports.
+
+### I. Settings
+
+Support real configuration management for supported settings.
+
+Use validation, confirmation and clear error feedback.
+
+---
+
+# 13. FRONTEND ENGINEERING STANDARDS
+
+Follow current Next.js App Router best practices.
+
+Requirements:
+
+- Strict TypeScript.
+- No unnecessary `any`.
+- Reusable, composable components.
+- Clear separation between features and shared components.
+- Typed API clients.
+- Zod validation for external and user-provided data.
+- Correct server/client component boundaries.
+- Accessible interactions.
+- Proper loading, error and empty states.
+- Error boundaries where appropriate.
+- Avoid unnecessary client-side JavaScript.
+- Avoid duplicated API requests.
+- Correct cache invalidation.
+- No hardcoded demonstration data in production screens.
+- No fake functionality or inert buttons.
+
+Every visible control must perform its advertised action.
+
+For data-heavy views, use pagination and virtualisation where appropriate.
+
+Use WebSockets or Server-Sent Events for live database events when justified.
+
+Do not poll aggressively when a more efficient mechanism is available.
+
+---
+
+# 14. API DESIGN
+
+Create a versioned, documented API.
+
+Example endpoint groups:
+
+/api/v1/health
+/api/v1/databases
+/api/v1/schemas
+/api/v1/tables
+/api/v1/indexes
+/api/v1/queries
+/api/v1/transactions
+/api/v1/storage
+/api/v1/metrics
+/api/v1/logs
+/api/v1/auth
+
+Use:
+
+- DTOs.
+- Validation.
+- Consistent error responses.
+- Pagination.
+- Request IDs.
+- Appropriate HTTP status codes.
+- Authentication and authorization.
+- OpenAPI documentation.
+
+Never expose internal storage classes directly through HTTP.
+
+The API must call the real engine.
+
+---
+
+# 15. TESTING — NON-NEGOTIABLE
+
+A database without serious correctness testing is not a credible database.
+
+Implement a comprehensive test strategy.
+
+## Unit tests
+
+- Page serialization.
+- Record encoding.
+- B+ tree insertion and deletion.
+- Lexer and parser.
+- Type checking.
+- Query operators.
+- Lock manager.
+- WAL records.
+- Buffer pool.
+- Catalog operations.
+
+## Integration tests
+
+- Create and reopen databases.
+- Insert and retrieve records.
+- Update and delete records.
+- Index creation and scans.
+- SQL transactions.
+- Rollbacks.
+- Concurrent access.
+- Database shutdown and restart.
+- JDBC operations.
+- API operations.
+
+## Property-based tests
+
+Test B+ tree invariants against a trusted in-memory reference model.
+
+Generate randomized insert, update, delete and range-scan operations.
+
+Compare results with the reference implementation.
+
+## Crash recovery tests
+
+Simulate failures:
+
+- Before WAL flush.
+- After WAL flush.
+- During page flushing.
+- During transaction commit.
+- During checkpointing.
+- During index modification.
+- During schema changes.
+
+Verify that recovery preserves all documented transactional guarantees.
+
+## Performance tests
+
+Create reproducible benchmarks for:
+
+- Sequential inserts.
+- Random inserts.
+- Point lookups.
+- Range scans.
+- Index scans.
+- Concurrent reads.
+- Transaction throughput.
+- Database startup and recovery.
+
+Report actual measurements and benchmark configuration.
+
+Never invent performance results.
+
+---
+
+# 16. ENGINEERING QUALITY
+
+Follow strict engineering standards.
+
+- Small, focused classes.
+- Clear interfaces.
+- Immutable models where appropriate.
+- Explicit resource ownership.
+- Deterministic cleanup.
+- No swallowed exceptions.
+- No unexplained magic constants.
+- No giant service classes.
+- No duplicated business logic.
+- No unnecessary abstraction layers.
+- No circular module dependencies.
+- No hidden global state.
+- No unsafe concurrency shortcuts.
+- No unbounded resource allocation.
+- No TODO placeholders for core functionality.
+- No fake implementations.
+- No mock data presented as live functionality.
+
+Use meaningful names and document complex algorithms.
+
+Include comments explaining why complex storage and recovery decisions exist, rather than commenting every obvious line.
+
+Treat file format changes and WAL format changes as compatibility-sensitive engineering decisions.
+
+---
+
+# 17. DOCUMENTATION
+
+Create professional documentation.
+
+Required documents:
+
+- README.
+- Product overview.
+- Architecture overview.
+- Module responsibilities.
+- Storage format specification.
+- B+ tree design.
+- WAL format specification.
+- Recovery algorithm.
+- Transaction isolation documentation.
+- SQL compatibility reference.
+- API documentation.
+- JDBC usage guide.
+- CLI reference.
+- Configuration reference.
+- Security and threat model.
+- Build instructions.
+- Development setup.
+- Testing instructions.
+- Benchmark methodology.
+- Known limitations.
+
+Include architecture diagrams using Mermaid where useful.
+
+Provide working examples.
+
+A new developer should be able to clone the repository, build JupiDB, start the server, create a database, execute SQL and retrieve persistent results without guesswork.
+
+---
+
+# 18. IMPLEMENTATION STRATEGY
+
+Work in deliberate engineering phases.
+
+Do not generate the entire system as one giant implementation.
+
+## Phase 0 — Repository inspection and architecture
+
+First inspect the existing repository and environment.
+
+Identify:
+
+- Existing files.
+- Current technologies.
+- Build configuration.
+- Existing code.
+- Available dependencies.
+- Environment constraints.
+
+Do not overwrite working files unnecessarily.
+
+Produce a concise architecture and implementation plan.
+
+Establish the module structure and build successfully.
+
+## Phase 1 — Persistent storage foundation
+
+Implement:
+
+- Page abstraction.
+- File-backed storage.
+- Page encoding and decoding.
+- Page checksums.
+- Page allocation.
+- Basic record format.
+- Database creation and reopening.
+
+Write tests before expanding the engine.
+
+**Acceptance criterion:** Data written by JupiDB survives process termination and reopening.
+
+## Phase 2 — B+ tree
+
+Implement and thoroughly test the persistent B+ tree.
+
+**Acceptance criterion:** Randomized operations preserve all tree invariants and return correct ordered results after restart.
+
+## Phase 3 — WAL and recovery
+
+Implement transactional logging and recovery.
+
+**Acceptance criterion:** Crash-injection tests verify the documented durability and recovery guarantees.
+
+## Phase 4 — Transactions and catalog
+
+Implement transactional record modifications, locks and persistent schema metadata.
+
+**Acceptance criterion:** Rollbacks and concurrent operations preserve consistency.
+
+## Phase 5 — SQL engine
+
+Implement the lexer, parser, AST, semantic validation, query planning and execution.
+
+**Acceptance criterion:** A developer can create tables, insert records, query them, create indexes and execute transactions using SQL.
+
+## Phase 6 — Server and CLI
+
+Implement the server, client API, CLI, authentication and observability.
+
+**Acceptance criterion:** External applications can connect and execute actual database operations.
+
+## Phase 7 — Next.js Studio
+
+Build the complete database management interface using live backend functionality.
+
+**Acceptance criterion:** Every major interface feature reads or modifies real JupiDB state.
+
+## Phase 8 — Hardening
+
+Focus on:
+
+- Reliability.
+- Crash recovery.
+- Security.
+- Concurrency.
+- Performance.
+- Documentation.
+- Reproducible builds.
+- Deployment.
+
+**Acceptance criterion:** All documented guarantees are supported by automated tests and reproducible verification.
+
+---
+
+# 19. CRITICAL EXECUTION RULES
+
+These instructions override any tendency to prioritise speed or superficial completion.
+
+1. Never pretend a feature is implemented when it is not.
+2. Never replace database functionality with hardcoded examples.
+3. Never use an existing database as JupiDB's actual storage engine.
+4. Never skip tests to make progress appear faster.
+5. Never silently weaken transaction or durability guarantees.
+6. Never claim ACID compliance without verifying every applicable guarantee.
+7. Never claim production readiness based solely on successful compilation.
+8. Never introduce dependencies without justification.
+9. Never sacrifice architecture quality for unnecessary feature count.
+10. Never leave nonfunctional controls in the frontend.
+11. Never expose dangerous operations without appropriate validation and authorization.
+12. Never make destructive changes to existing project files without understanding their purpose.
+13. Never claim that crash recovery works without crash-recovery tests.
+14. Never claim security isolation without an explicit threat model and evidence.
+15. Keep the implementation and documentation synchronized.
+
+If a feature is too large, implement a clearly scoped, correct version and document what remains.
+
+Do not use fake functionality to create the appearance of completeness.
+
+---
+
+# 20. HOW TO WORK WITH ME
+
+Act as the principal engineer responsible for this project.
+
+Be autonomous in routine implementation decisions, but be careful with destructive actions, production changes, external services and irreversible operations.
+
+Before implementation:
+
+1. Inspect the repository.
+2. Understand the existing setup.
+3. Identify potential conflicts.
+4. Create the architecture plan.
+5. Identify technical risks.
+6. Establish a working build and test baseline.
+
+Then implement incrementally.
+
+After every significant milestone:
+
+- Compile the complete relevant modules.
+- Run the appropriate tests.
+- Fix regressions.
+- Review architectural boundaries.
+- Update documentation.
+- Report what was actually completed.
+
+Do not stop after generating a plan if the environment allows implementation.
+
+Do not attempt to build every subsystem in one pass. Prioritise the storage foundation and establish a working vertical slice before expanding.
+
+If context or execution time becomes limited, leave the repository in a consistent, buildable state and provide an accurate handoff report.
+
+---
+
+# FINAL DEFINITION OF SUCCESS
+
+JupiDB should eventually be a database that a developer can:
+
+1. Download and run.
+2. Create a persistent database.
+3. Connect to through a client or JDBC.
+4. Create tables and indexes.
+5. Insert, update, delete and query data using SQL.
+6. Execute transactions and roll them back.
+7. Restart without losing committed data.
+8. Recover correctly after simulated crashes.
+9. Inspect indexes, storage, transactions and query plans.
+10. Manage through a professional Next.js database studio.
+
+The result should demonstrate real expertise in:
+
+- Database internals.
+- Data structures and algorithms.
+- File systems and binary storage.
+- Java architecture.
+- Concurrency.
+- Transaction processing.
+- Query processing.
+- Recovery engineering.
+- API design.
+- Modern frontend development.
+
+**Build JupiDB as a real database engine first, a professional developer product second, and an impressive GitHub project as the consequence of doing both properly.**
+
+Do not optimise for the number of features. Optimise for correctness, engineering depth, maintainability and demonstrable functionality.

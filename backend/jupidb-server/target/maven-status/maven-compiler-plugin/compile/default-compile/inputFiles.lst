@@ -1,0 +1,11 @@
+/app/applet/backend/jupidb-server/src/main/java/io/jupidb/server/ApiDtos.java
+/app/applet/backend/jupidb-server/src/main/java/io/jupidb/server/ApiExceptionHandler.java
+/app/applet/backend/jupidb-server/src/main/java/io/jupidb/server/BearerAuthFilter.java
+/app/applet/backend/jupidb-server/src/main/java/io/jupidb/server/JupiEngineService.java
+/app/applet/backend/jupidb-server/src/main/java/io/jupidb/server/JupiServerApplication.java
+/app/applet/backend/jupidb-server/src/main/java/io/jupidb/server/JupiServerProperties.java
+/app/applet/backend/jupidb-server/src/main/java/io/jupidb/server/controllers/AuthController.java
+/app/applet/backend/jupidb-server/src/main/java/io/jupidb/server/controllers/DatabaseController.java
+/app/applet/backend/jupidb-server/src/main/java/io/jupidb/server/controllers/InternalsController.java
+/app/applet/backend/jupidb-server/src/main/java/io/jupidb/server/controllers/QueryController.java
+/app/applet/backend/jupidb-server/src/main/java/io/jupidb/server/controllers/SystemController.java
